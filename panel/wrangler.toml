@@ -13,4 +13,4 @@ run_worker_first = true
 REPO = "aptechismail70-lgtm/ashrafandco.github.io"
 BRANCH = "main"
 
-# Secrets, set with "wrangler secret put": GITHUB_TOKEN, EDITORS
+# Secrets, set in the dashboard as Secret: GITHUB_TOKEN, EDITORS, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET

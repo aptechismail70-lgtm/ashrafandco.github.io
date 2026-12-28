@@ -3,7 +3,7 @@
 A private page where Ashraf & Co change the estimator's rates, the website's pictures and the words under them, the pictures added to the Projects page, and the home page video. It is not part of the public website.
 
 ## How it works
-Phone -> Cloudflare Access (emails a sign-in code) -> Worker (checks who it is, checks every value) -> one commit on `main` -> GitHub Pages publishes it.
+Phone -> Google sign-in -> Worker (checks who it is, checks every value) -> one commit on `main` -> GitHub Pages publishes it.
 The website stays static and works without the panel. The panel can write only:
 
 | File | What |
@@ -24,11 +24,13 @@ Each change is listed under Past changes and can be undone there. Git keeps old 
 
 ## Setup
 Cloudflare builds the Worker from `main`, with root directory `panel` and build watch path `panel/*`, so the panel's own saves do not rebuild it.
-Two secrets, typed into Cloudflare and never written here:
+Google: an OAuth client of type Web application, with the redirect address `https://<the panel's address>/login/done`. The app can stay in Testing, because it asks only for the email address. Google deletes clients that nobody has used for six months.
+Four secrets, typed into Cloudflare with the type Secret (a deploy removes plain text ones) and never written here:
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: from that Google client. Changing the secret signs everyone out.
 - `GITHUB_TOKEN`: a fine-grained key made by the repository owner's account, for this repository only, Contents read and write.
 - `EDITORS`: who may enter, as `email=Name, email=Name`. Commits hold the name, never the address, because this repository is public.
 
-Access must cover all traffic. Without Access the Worker refuses everyone, so a wrong setup stays closed.
+A sign-in lasts 12 hours. `EDITORS` is checked on every request, so taking someone off the list works as soon as Cloudflare has saved it. If a sign-in secret or `EDITORS` is missing, the Worker refuses everyone.
 
 ## Not tested yet
-A real Cloudflare account, saving to the real repository, a real iPhone, and the free plan's 10 ms processing limit.
+A real Cloudflare account, a real Google sign-in, saving to the real repository, a real iPhone, and the free plan's 10 ms processing limit.

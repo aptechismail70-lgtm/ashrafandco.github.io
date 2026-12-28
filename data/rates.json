@@ -1,0 +1,17 @@
+{
+  "confirmed": false,
+  "checked": "2026-12-28",
+  "rules": { "smallSide": 4, "smallRule": "higher", "maxSquareFeet": 600, "maxPieces": 20 },
+  "hide": [],
+  "windows": {
+    "economy": { "standard": 900 },
+    "deluxe": { "mm09": 1050, "mm12": 1200 },
+    "box": { "mm09": 1180, "mm12": 1300 },
+    "colorbox": { "mm09": 1350, "mm12": 1550 }
+  },
+  "openable": { "single": 1300, "double": 1700 },
+  "glass12": { "plain": 1300, "tempered": 1450 },
+  "extras": { "oneWayMirror": 120, "flyMesh": 200, "tinted": null, "frosted": null, "front12Tinted": null, "front12Frosted": null, "powderCoating": null },
+  "otherWork": { "door": null, "partition": null, "railing": null, "shutter": null },
+  "doorFittings": { "door": null, "partition": null, "front": null }
+}

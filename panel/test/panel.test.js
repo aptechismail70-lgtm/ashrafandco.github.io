@@ -1,6 +1,6 @@
 // node --test panel/test/panel.test.js  (Node 22 or later, nothing to install)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os';
-import { handle, webpSize } from '../worker.js'; import { fakeGitHub } from './fake-github.js'; import { parseRate, doubt, pairErrors, feet, ratesValid, checkCaption, FIELDS, SHAPES, MAX_ADDED } from '../public/check.js';
+import { handle, serve, webpSize } from '../worker.js'; import { fakeGitHub } from './fake-github.js'; import { parseRate, doubt, pairErrors, feet, ratesValid, checkCaption, FIELDS, SHAPES, MAX_ADDED } from '../public/check.js';
 // SITE is the website's folder: the repository itself, unless told otherwise. RATES and CALC (the estimator's sums) can be set too.
 const ROOT = new URL('../../', import.meta.url).pathname, SITE = (process.env.SITE || ROOT).replace(/\/?$/, '/'), CALC = process.env.CALC || SITE + 'calc.js';
 const rates = { ...JSON.parse(fs.readFileSync(process.env.RATES || SITE + 'data/rates.json', 'utf8')), confirmed: false }, list = JSON.parse(fs.readFileSync(SITE + 'data/photos.json', 'utf8')), P0 = list.find(p => p.id === 'home-homes'), P1 = list.find(p => p.w !== P0.w), pic = n => fs.readFileSync(SITE + (n === '26' ? P0 : P1).file);
@@ -8,9 +8,8 @@ const one = { id: 'a', file: 'img/a.webp', page: 'Home', shows: 'A', caption: 'O
 function site(over = {}) {
   const gh = fakeGitHub({ 'data/rates.json': JSON.stringify(rates), 'data/photos.json': JSON.stringify([one, { ...one, id: 'evil', file: 'index.html' }]), 'img/a.webp': new Uint8Array(pic('26')), 'index.html': 'hi' });
   const env = { REPO: 'o/r', BRANCH: 'main', EDITORS: 'A@x.com=Aqib', GITHUB_TOKEN: 't', fetch: gh.fetch, now: () => Date.parse('2027-01-01T20:00Z'), ASSETS: { fetch: () => new Response('page') }, ...over };
-  const as = email => ({ access: { getIdentity: async () => email && { email } } });
-  const call = async (p, body, { ctx = as('a@x.com'), headers = { 'x-panel': '1' }, text } = {}) => { const r = await handle(new Request('https://p.dev' + p, body === undefined ? {} : { method: 'POST', headers, body: text ? body : JSON.stringify(body) }), env, ctx); return { s: r.status, b: await r.json().catch(() => null) }; };
-  return { gh, call, as };
+  const call = async (p, body, { email = 'a@x.com', headers = { 'x-panel': '1' }, text } = {}) => { const r = await handle(new Request('https://p.dev' + p, body === undefined ? {} : { method: 'POST', headers, body: text ? body : JSON.stringify(body) }), env, email); return { s: r.status, b: await r.json().catch(() => null) }; };
+  return { gh, call, env };
 }
 const E = 'windows.economy.standard';
 test('typing', () => {
@@ -21,11 +20,37 @@ test('typing', () => {
   const r = structuredClone(rates); r.windows.box.mm12 = null; assert.equal(pairErrors(r).length, 1); r.windows.box.mm12 = 100; assert.equal(pairErrors(r).length, 1);
 });
 test('only listed people get in', async () => {
-  const { call, as, gh } = site();
-  for (const ctx of [{}, undefined, as('b@x.com'), as(null)]) assert.equal((await call('/api/state', undefined, { ctx: ctx || {} })).s, 403);
-  assert.equal((await call('/', undefined, { ctx: {} })).s, 403);
-  assert.equal(gh.calls, 0); assert.equal((await call('/api/state')).b.by, 'Aqib');
+  const { call, gh } = site();
+  for (const email of ['', null, 'b@x.com', 'a@x.com.evil.com', '=Aqib']) assert.equal((await call('/api/state', undefined, { email })).s, 403);
+  assert.equal(gh.calls, 0); assert.equal((await call('/api/state', undefined, { email: 'A@X.com' })).b.by, 'Aqib');
   assert.equal((await site({ EDITORS: '' }).call('/api/state')).s, 403);
+});
+// A pretend Google: hands out the token it is told to
+function google(over = {}, envOver = {}) {
+  const s = site({ GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', ...envOver }), env = s.env, jar = {}, sent = [], github = env.fetch;
+  env.now = () => env.t; env.t = Date.parse('2027-01-01T20:00Z'); let nonce, answer = 200;
+  env.fetch = async (u, o) => { if (!u.startsWith('https://oauth2.googleapis.com/')) return github(u, o); sent.push(Object.fromEntries(new URLSearchParams(o.body)));
+    const t = { iss: 'https://accounts.google.com', aud: 'cid', exp: env.t / 1000 + 3600, nonce, email: 'a@x.com', email_verified: true, ...over }; return new Response(JSON.stringify({ id_token: 'x.' + Buffer.from(JSON.stringify(t)).toString('base64url') + '.x' }), { status: answer }); };
+  const visit = async (p, o = {}) => { const r = await serve(new Request('https://p.dev' + p, { ...o, headers: { cookie: Object.entries(jar).map(([k, v]) => k + '=' + v).join('; '), ...o.headers } }), env); for (const c of r.headers.getSetCookie()) { const [k, v] = c.split(';')[0].split(/=(.*)/s); if (v) jar[k] = v; else delete jar[k]; assert.match(c, /^__Host-.*Path=\/; Secure; HttpOnly; SameSite=Lax/); } return r; };
+  const login = async (change = q => q) => { const to = new URL((await visit('/login')).headers.get('location')); nonce = over.nonce || to.searchParams.get('nonce'); return visit('/login/done?' + change(`code=c&state=${to.searchParams.get('state')}`)); };
+  return { ...s, env, jar, sent, visit, login, fail: () => answer = 400 };
+}
+test('signing in with Google', async () => {
+  const g = google(), first = await g.visit('/'); assert.match(await first.text(), /Sign in with Google/); assert.equal((await g.visit('/api/state')).status, 401); assert.equal((await g.visit('/panel.js')).status, 200); assert.match(await (await g.visit('/panel.js')).text(), /Sign in with Google/); assert.equal(g.gh.calls, 0);
+  const to = new URL((await g.visit('/login')).headers.get('location')); assert.equal(to.origin, 'https://accounts.google.com'); assert.equal(to.searchParams.get('redirect_uri'), 'https://p.dev/login/done'); assert.equal(to.searchParams.get('scope'), 'openid email');
+  const r = await g.login(); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), '/'); assert.ok(!g.jar['__Host-login']); assert.equal(g.sent[0].client_secret, 'sec'); assert.ok(g.sent[0].code_verifier.length > 40);
+  assert.equal(await (await g.visit('/')).text(), 'page'); assert.equal((await (await g.visit('/api/state')).json()).by, 'Aqib');
+  assert.equal((await g.visit('/api/publish', { method: 'POST', body: '{"stillCorrect":true}' })).status, 403, 'a request from another site'); assert.equal((await g.visit('/logout', { method: 'POST' })).status, 404);
+  const keep = g.jar['__Host-panel']; g.env.EDITORS = 'c@x.com=C'; assert.equal((await g.visit('/api/state')).status, 401, 'taken off the list'); g.env.EDITORS = 'a@x.com=Aqib';
+  const [body, sig] = keep.split('.'), forged = Buffer.from(JSON.stringify({ email: 'a@x.com', until: 9e15 })).toString('base64url'); for (const v of [body, body + '.', forged + '.' + sig, body + '.' + sig.slice(0, -4) + 'AAAA', 'x.y']) { g.jar['__Host-panel'] = v; assert.equal((await g.visit('/api/state')).status, 401, v); }
+  g.jar['__Host-panel'] = keep; g.env.GOOGLE_CLIENT_SECRET = 'new'; assert.equal((await g.visit('/api/state')).status, 401); g.env.GOOGLE_CLIENT_SECRET = 'sec'; assert.equal((await g.visit('/api/state')).status, 200);
+  g.env.t += 13 * 36e5; assert.equal((await g.visit('/api/state')).status, 401, 'after 12 hours'); g.env.t -= 13 * 36e5; assert.equal((await g.visit('/logout', { method: 'POST', headers: { 'x-panel': '1' } })).status, 204); assert.equal((await g.visit('/api/state')).status, 401);
+});
+test('sign-ins that must fail', async () => {
+  for (const [over, status] of [[{ email: 'b@x.com' }, 403], [{ email_verified: false }, 403], [{ email_verified: 'false' }, 403], [{ email: undefined }, 400], [{ aud: 'other' }, 400], [{ iss: 'https://evil.com' }, 400], [{ exp: 1 }, 400], [{ exp: undefined }, 400], [{ nonce: 'other' }, 400]]) { const g = google(over); assert.equal((await g.login()).status, status, JSON.stringify(over)); assert.ok(!g.jar['__Host-panel']); }
+  for (const change of [() => 'code=c&state=wrong', () => 'code=c', q => q.replace('code=c', 'error=access_denied')]) { const g = google(); assert.equal((await g.login(change)).status, 400); assert.equal(g.sent.length, 0); }
+  { const g = google(); assert.equal((await g.visit('/login/done?code=c&state=')).status, 400); assert.equal((await g.visit('/login/done?code=c&state=undefined')).status, 400); g.fail(); assert.equal((await g.login()).status, 502); }
+  for (const missing of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'EDITORS']) { const g = google({}, { [missing]: '' }); for (const p of ['/', '/login', '/api/state', '/login/done?code=c&state=x']) assert.equal((await g.visit(p)).status, 503); assert.equal(g.gh.calls, 0); }
 });
 test('other websites cannot send changes', async () => {
   const { call } = site(), b = { rates: { [E]: [900, 950] } };

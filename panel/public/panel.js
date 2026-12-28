@@ -215,7 +215,7 @@ const gate = () => $('publish').disabled = busy || ticks().some(c => !c.checked)
 const done = (h, p) => { $('done-h').textContent = h; $('done-p').textContent = p; $('dlg-done').showModal(); };
 const LIVE = 'The website shows it in about 10 minutes. If you still see the old one, close the page and open it again.';
 
-async function load() { S = await api('/api/state'); drawRates(); drawPhotos(); drawPast(); refresh(); }
+async function load() { S = await api('/api/state'); $('who').textContent = `Signed in as ${S.by}.`; $('out').hidden = !!cfg.demo; drawRates(); drawPhotos(); drawPast(); refresh(); }
 $('publish').onclick = async () => {
   if (busy) return; busy = true; gate(); $('rev-err').hidden = true;
   const b = $('publish'), ids = Object.keys(pics), { changes } = rateState(); let saved = false;
@@ -369,5 +369,6 @@ $('vid-use').onclick = async () => {
   } catch (e) { $('vid-err').textContent = e.message; $('vid-err').hidden = false; if (V) V.work = false; }
   b.disabled = $('vid-no').disabled = $('start').disabled = false; say('Use video');
 };
+$('out').onclick = async () => { try { await cfg.send('/logout', { method: 'POST', headers: { 'x-panel': '1' } }); location.assign('/'); } catch { $('who').textContent = 'Signing out did not work. Check your internet connection.'; } };
 if (cfg.demo) { $('demo').textContent = cfg.demo; $('demo').hidden = false; }
-try { await load(); $('load').hidden = true; go('rates'); } catch (e) { $('load').textContent = e.message; $('load').className = 'err'; }
+try { await load(); $('load').hidden = true; $('me').hidden = false; go('rates'); } catch (e) { $('load').textContent = e.message; $('load').className = 'err'; }

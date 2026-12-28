@@ -8,7 +8,8 @@
 <main><p id="load" class="in" role="status">Opening the panel…</p>
 <div id="rates" role="tabpanel" aria-labelledby="t-rates" hidden></div>
 <div id="photos" role="tabpanel" aria-labelledby="t-photos" hidden></div>
-<div id="past" role="tabpanel" aria-labelledby="t-past" hidden></div></main>
+<div id="past" role="tabpanel" aria-labelledby="t-past" hidden></div>
+<p id="me" class="in" hidden><span id="who"></span> <button id="out" class="btn o">Sign out</button></p></main>
 <div id="bar" hidden><div class="in"><span id="count" role="status"></span><button id="drop" class="btn o">Undo all</button><button id="review" class="btn">Check and publish</button></div></div>
 <dialog id="dlg-crop" aria-labelledby="crop-h"><h2 id="crop-h"></h2><p>Drag the picture to choose the part to show.</p><div id="cut" class="cut" role="radiogroup" aria-label="Shape"></div><div id="stage"><img id="pic" alt="Your new picture" draggable="false"></div>
 <label class="zoom">Zoom <input id="zoom" type="range" min="1" max="4" step="0.01" value="1"></label><label class="cap" id="new-words-l">Words under the picture, such as the place or the kind of work<textarea id="new-words" rows="2" aria-describedby="crop-err"></textarea></label><p id="crop-warn" class="warn" hidden></p><p id="crop-err" class="err" role="alert" hidden></p>

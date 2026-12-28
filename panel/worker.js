@@ -1,4 +1,4 @@
-/* Server for the panel. Runs on Cloudflare Workers, behind Cloudflare Access (sign-in by emailed code).
+/* Server for the panel. Runs on Cloudflare Workers. People sign in with Google.
    It can change only data/rates.json, the pictures listed in data/photos.json, the words under them, the pictures added in
    data/gallery.json (files in img/added/) and the home page video,
    always as one commit. */
@@ -23,12 +23,10 @@ function github(env) {
   };
 }
 
-// EDITORS is a secret: "email=Name, email=Name". Access proves the email; this list decides who may enter.
-async function whoIs(env, ctx) {
-  const id = ctx && ctx.access ? await ctx.access.getIdentity() : null, email = id && id.email ? id.email.toLowerCase() : '';
-  const row = (env.EDITORS || '').split(',').map(s => s.split('=').map(x => x.trim())).find(([e]) => e && e.toLowerCase() === email);
-  if (!email || !row) throw new Stop(403, 'This email address is not allowed to use the panel.');
-  return row[1] || 'Editor';
+// EDITORS is a secret: "email=Name, email=Name". Google proves the email; this list decides who may enter, on every request.
+function editor(env, email) {
+  const row = email && (env.EDITORS || '').split(',').map(s => s.split('=').map(x => x.trim())).find(([e]) => e && e.toLowerCase() === String(email).toLowerCase());
+  return row ? row[1] || 'Editor' : null;
 }
 
 const addedFile = id => `img/added/${id}.webp`;
@@ -191,9 +189,11 @@ async function publish(req, gh, env, by, retry) {
   }
 }
 
-export async function handle(req, env, ctx) {
+// email must already be proven: only serve() below and the preview call this
+export async function handle(req, env, email) {
   try {
-    const by = await whoIs(env, ctx), url = new URL(req.url), path = url.pathname, gh = github(env);
+    const by = editor(env, email), url = new URL(req.url), path = url.pathname, gh = github(env);
+    if (!by) throw new Stop(403, 'This email address is not allowed to use the panel.');
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (req.method === 'GET') {
       if (path === '/api/state') { const [s, h] = await Promise.all([readSite(gh, env), history(gh, env)]); return json({ by, rates: s.rates, photos: s.photos, video: s.video, gallery: s.gallery, history: h }); }
@@ -217,4 +217,54 @@ export async function handle(req, env, ctx) {
   }
 }
 const SAFE = { 'content-security-policy': "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; media-src blob:; worker-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' };
-export default { async fetch(req, env, ctx) { const r = await handle(req, env, ctx), out = new Response(r.body, r); for (const k in SAFE) out.headers.set(k, SAFE[k]); return out; } };
+
+// Signing in with Google (the server flow: https://developers.google.com/identity/openid-connect/openid-connect).
+// The answer comes straight from Google to this server, so the checks below are the ones Google asks for.
+const enc = new TextEncoder(), HOURS = 12, OPEN = ['/panel.css', '/logo.svg', '/archivo.woff2', '/satin.webp'];
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const cookie = (req, name) => { const c = (req.headers.get('cookie') || '').split(/; */).find(x => x.startsWith(name + '=')); return c ? c.slice(name.length + 1) : ''; };
+const setCookie = (name, value, seconds) => `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${seconds}`;
+const key = env => crypto.subtle.importKey('raw', enc.encode('panel-session:' + env.GOOGLE_CLIENT_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+const now = env => env.now ? env.now() : Date.now();
+async function session(req, env) { // the signed-in email, or null
+  try {
+    const [body, sig] = cookie(req, '__Host-panel').split('.');
+    if (!sig || !await crypto.subtle.verify('HMAC', await key(env), un64(sig), enc.encode(body))) return null;
+    const s = JSON.parse(new TextDecoder().decode(un64(body))); return s.until > now(env) ? s.email : null;
+  } catch { return null; }
+}
+const page = (status, text, button = 'Sign in with Google') => new Response(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Ashraf &amp; Co website panel</title><link rel="stylesheet" href="/panel.css"></head><body class="door"><header><div class="in"><img src="/logo.svg" width="176" height="40" alt="Ashraf &amp; Co"></div></header><section class="sig"><div class="in"><h1>Website panel</h1><p class="note">${text}</p>${button ? `<a class="btn" href="/login">${button}</a>` : ''}</div></section></body></html>`, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+const go = (to, ...cookies) => { const h = new Headers({ location: to, 'cache-control': 'no-store' }); for (const c of cookies) h.append('set-cookie', c); return new Response(null, { status: 302, headers: h }); };
+
+export async function serve(req, env) {
+  const url = new URL(req.url), path = url.pathname, back = url.origin + '/login/done', get = req.method === 'GET';
+  if (get && OPEN.includes(path)) return env.ASSETS.fetch(req);
+  // Until all three are filled in, nobody gets in
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.EDITORS) return path.startsWith('/api/') ? json({ error: 'The panel is not set up yet.' }, 503) : page(503, 'The panel is not set up yet. The sign-in details are missing in Cloudflare.', '');
+  if (get && path === '/login') {
+    const [state, nonce, verifier] = [0, 0, 0].map(() => b64(crypto.getRandomValues(new Uint8Array(32))));
+    const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID.trim(), redirect_uri: back, response_type: 'code', scope: 'openid email', state, nonce, prompt: 'select_account', code_challenge_method: 'S256', code_challenge: b64(await crypto.subtle.digest('SHA-256', enc.encode(verifier))) });
+    return go('https://accounts.google.com/o/oauth2/v2/auth?' + q, setCookie('__Host-login', [state, nonce, verifier].join('.'), 600));
+  }
+  if (get && path === '/login/done') {
+    const [state, nonce, verifier] = cookie(req, '__Host-login').split('.'), code = url.searchParams.get('code');
+    if (!state || !verifier || url.searchParams.get('state') !== state || !code) return page(400, 'Signing in did not finish. Please try again.', 'Try again');
+    let t;
+    try {
+      const r = await (env.fetch || fetch)(env.GOOGLE_TOKEN_URL || 'https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID.trim(), client_secret: env.GOOGLE_CLIENT_SECRET.trim(), redirect_uri: back, grant_type: 'authorization_code', code_verifier: verifier }).toString() });
+      if (!r.ok) { console.log('Google sign-in', r.status, (await r.json().catch(() => ({}))).error); return page(502, 'Google did not accept the sign-in. If this keeps happening, tell Ali.', 'Try again'); }
+      t = JSON.parse(new TextDecoder().decode(un64((await r.json()).id_token.split('.')[1])));
+    } catch (e) { console.log('Google sign-in', String(e)); return page(502, 'Google did not answer. Please try again.', 'Try again'); }
+    if (!['https://accounts.google.com', 'accounts.google.com'].includes(t.iss) || t.aud !== env.GOOGLE_CLIENT_ID.trim() || !(t.exp * 1000 > now(env)) || t.nonce !== nonce || !t.email) return page(400, 'Signing in did not finish. Please try again.', 'Try again');
+    if (t.email_verified !== true || !editor(env, t.email)) return page(403, 'This Google account is not allowed to use the panel.', 'Use another account');
+    const body = b64(enc.encode(JSON.stringify({ email: t.email, until: now(env) + HOURS * 36e5 }))), sig = b64(await crypto.subtle.sign('HMAC', await key(env), enc.encode(body)));
+    return go('/', setCookie('__Host-panel', body + '.' + sig, HOURS * 3600), setCookie('__Host-login', '', 0));
+  }
+  if (req.method === 'POST' && path === '/logout') return req.headers.get('x-panel') === '1' ? new Response(null, { status: 204, headers: { 'set-cookie': setCookie('__Host-panel', '', 0) } }) : json({ error: 'Not found.' }, 404);
+  const email = await session(req, env);
+  if (editor(env, email)) return handle(req, env, email);
+  if (path.startsWith('/api/')) return json({ error: 'You are signed out. Open the panel in a new tab and sign in, then come back here and try again. Your changes are still here.' }, 401);
+  return page(get ? 200 : 405, 'Change the rates, pictures and video on the website. Sign in with the Google account you gave us.');
+}
+export default { async fetch(req, env) { const r = await serve(req, env), out = new Response(r.body, r); for (const k in SAFE) out.headers.set(k, SAFE[k]); return out; } };

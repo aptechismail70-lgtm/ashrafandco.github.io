@@ -1,0 +1,16 @@
+name = "ashraf-panel"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+REPO = "aptechismail70-lgtm/ashrafandco.github.io"
+BRANCH = "main"
+
+# Secrets, set with "wrangler secret put": GITHUB_TOKEN, EDITORS

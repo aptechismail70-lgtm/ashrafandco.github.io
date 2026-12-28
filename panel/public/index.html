@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#f4f6f8"><title>Ashraf &amp; Co website panel</title>
+<link rel="stylesheet" href="panel.css"></head><body>
+<header><div class="in"><img id="logo" src="logo.svg" width="176" height="40" alt="Ashraf &amp; Co">
+<div class="tabs" role="tablist"><button role="tab" id="t-rates" aria-controls="rates" aria-selected="true">Rates</button><button role="tab" id="t-photos" aria-controls="photos" aria-selected="false">Pictures and video</button><button role="tab" id="t-past" aria-controls="past" aria-selected="false">Past changes</button></div></div></header>
+<p id="demo" hidden></p>
+<main><p id="load" class="in" role="status">Opening the panel…</p>
+<div id="rates" role="tabpanel" aria-labelledby="t-rates" hidden></div>
+<div id="photos" role="tabpanel" aria-labelledby="t-photos" hidden></div>
+<div id="past" role="tabpanel" aria-labelledby="t-past" hidden></div></main>
+<div id="bar" hidden><div class="in"><span id="count" role="status"></span><button id="drop" class="btn o">Undo all</button><button id="review" class="btn">Check and publish</button></div></div>
+<dialog id="dlg-crop" aria-labelledby="crop-h"><h2 id="crop-h"></h2><p>Drag the picture to choose the part to show.</p><div id="cut" class="cut" role="radiogroup" aria-label="Shape"></div><div id="stage"><img id="pic" alt="Your new picture" draggable="false"></div>
+<label class="zoom">Zoom <input id="zoom" type="range" min="1" max="4" step="0.01" value="1"></label><label class="cap" id="new-words-l">Words under the picture, such as the place or the kind of work<textarea id="new-words" rows="2" aria-describedby="crop-err"></textarea></label><p id="crop-warn" class="warn" hidden></p><p id="crop-err" class="err" role="alert" hidden></p>
+<div class="acts"><button class="btn o" id="crop-no" data-close>Cancel</button><button id="use" class="btn">Use picture</button></div></dialog>
+<dialog id="dlg-video" aria-labelledby="vid-h"><h2 id="vid-h">Your new video</h2><p>The website plays up to 12 seconds, again and again, without sound. The company name covers the lower half, so the action should be near the top.</p>
+<div class="shapes"><figure><video id="va" muted playsinline></video><figcaption>On a phone</figcaption></figure><figure><video id="vb" muted playsinline></video><figcaption>On a computer</figcaption></figure></div>
+<label class="zoom" id="start-l"><span id="start-t"></span><input id="start" type="range" min="0" step="0.1" value="0"></label><p id="vid-err" class="err" role="alert" hidden></p>
+<div class="acts"><button class="btn o" id="vid-no">Cancel</button><button id="vid-use" class="btn">Use video</button></div></dialog>
+<dialog id="dlg-confirm" aria-labelledby="con-h"><h2 id="con-h">Confirm the rates</h2><p>This puts prices on the website. Customers will see prices made from these rates.</p><div id="con-list"></div>
+<label class="tick"><input type="checkbox" id="con-ok">I have checked every rate. This is what we charge.</label><p id="con-err" class="err" role="alert" hidden></p>
+<div class="acts"><button class="btn o" data-close>Go back</button><button id="con-go" class="btn">Show prices</button></div></dialog>
+<dialog id="dlg-review" aria-labelledby="rev-h"><h2 id="rev-h">Check your changes</h2><p>Nothing is on the website yet.</p><div id="changes"></div><p id="rev-err" class="err" role="alert" hidden></p>
+<div class="acts"><button class="btn o" data-close>Go back</button><button id="publish" class="btn">Publish</button></div></dialog>
+<dialog id="dlg-done" aria-labelledby="done-h"><h2 id="done-h">Published</h2><p id="done-p"></p><div class="acts"><button class="btn" data-close>OK</button></div></dialog>
+<script type="module" src="panel.js"></script></body></html>

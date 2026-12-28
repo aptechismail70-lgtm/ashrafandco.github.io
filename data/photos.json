@@ -1,0 +1,308 @@
+[
+ {
+  "id": "home-service-windows",
+  "file": "img/home-service-windows.webp",
+  "page": "Home",
+  "shows": "Windows on a building",
+  "w": 1200,
+  "h": 877
+ },
+ {
+  "id": "home-service-doors",
+  "file": "img/home-service-doors.webp",
+  "page": "Home",
+  "shows": "Aluminium door",
+  "w": 576,
+  "h": 768
+ },
+ {
+  "id": "home-service-12mm-glass",
+  "file": "img/home-service-12mm-glass.webp",
+  "page": "Home",
+  "shows": "12mm glass wall or door",
+  "w": 719,
+  "h": 992
+ },
+ {
+  "id": "home-service-cabinets",
+  "file": "img/home-service-cabinets.webp",
+  "page": "Home",
+  "shows": "Kitchen or office cabinets",
+  "w": 616,
+  "h": 495
+ },
+ {
+  "id": "home-service-railings",
+  "file": "img/home-service-railings.webp",
+  "page": "Home",
+  "shows": "Glass railing",
+  "w": 576,
+  "h": 768
+ },
+ {
+  "id": "home-homes",
+  "file": "img/home-homes.webp",
+  "page": "Home",
+  "shows": "A home with our work",
+  "w": 946,
+  "h": 485
+ },
+ {
+  "id": "home-offices",
+  "file": "img/home-offices.webp",
+  "page": "Home",
+  "shows": "An office with our work",
+  "w": 576,
+  "h": 720
+ },
+ {
+  "id": "home-offices-2",
+  "file": "img/home-offices-2.webp",
+  "page": "Home",
+  "shows": "A second office",
+  "w": 1100,
+  "h": 825
+ },
+ {
+  "id": "home-shops",
+  "file": "img/home-shops.webp",
+  "page": "Home",
+  "shows": "A shop front",
+  "w": 615,
+  "h": 793
+ },
+ {
+  "id": "home-shops-2",
+  "file": "img/home-shops-2.webp",
+  "page": "Home",
+  "shows": "A second shop front",
+  "w": 1168,
+  "h": 900
+ },
+ {
+  "id": "home-buildings",
+  "file": "img/home-buildings.webp",
+  "page": "Home",
+  "shows": "A whole building",
+  "w": 719,
+  "h": 640
+ },
+ {
+  "id": "home-buildings-2",
+  "file": "img/home-buildings-2.webp",
+  "page": "Home and Projects",
+  "shows": "A large building, first photo on Projects",
+  "w": 721,
+  "h": 1000,
+  "caption": "Saima Boulevard at night"
+ },
+ {
+  "id": "home-founder",
+  "file": "img/home-founder.webp",
+  "page": "Home",
+  "shows": "The founder, beside Since 1990",
+  "w": 800,
+  "h": 1000
+ },
+ {
+  "id": "home-work-1",
+  "file": "img/home-work-1.webp",
+  "page": "Home",
+  "shows": "Door photo",
+  "w": 576,
+  "h": 1000,
+  "caption": "Grid-pane doors"
+ },
+ {
+  "id": "home-work-2",
+  "file": "img/home-work-2.webp",
+  "page": "Home",
+  "shows": "Glass partition photo",
+  "w": 833,
+  "h": 1000,
+  "caption": "Glass partition with a door"
+ },
+ {
+  "id": "home-work-3",
+  "file": "img/home-work-3.webp",
+  "page": "Home",
+  "shows": "Arched doors photo",
+  "w": 404,
+  "h": 717,
+  "caption": "Arched doors and windows"
+ },
+ {
+  "id": "home-work-4",
+  "file": "img/home-work-4.webp",
+  "page": "Home",
+  "shows": "Coloured glass photo",
+  "w": 719,
+  "h": 992,
+  "caption": "Bronze frame with blue glass"
+ },
+ {
+  "id": "home-work-5",
+  "file": "img/home-work-5.webp",
+  "page": "Home",
+  "shows": "Factory doors photo",
+  "w": 719,
+  "h": 992,
+  "caption": "Coloured doors in a factory"
+ },
+ {
+  "id": "home-work-6",
+  "file": "img/home-work-6.webp",
+  "page": "Home",
+  "shows": "Black-framed door photo",
+  "w": 702,
+  "h": 1000,
+  "caption": "Black-framed door and window"
+ },
+ {
+  "id": "home-work-7",
+  "file": "img/home-work-7.webp",
+  "page": "Home",
+  "shows": "Corner door photo",
+  "w": 721,
+  "h": 960,
+  "caption": "Folding door in a corner"
+ },
+ {
+  "id": "home-work-8",
+  "file": "img/home-work-8.webp",
+  "page": "Home",
+  "shows": "Double doors photo",
+  "w": 423,
+  "h": 440,
+  "caption": "Bronze double doors"
+ },
+ {
+  "id": "home-work-9",
+  "file": "img/home-work-9.webp",
+  "page": "Home",
+  "shows": "Wood-finish door photo",
+  "w": 803,
+  "h": 486,
+  "caption": "Wood-finish door"
+ },
+ {
+  "id": "projects-1",
+  "file": "img/projects-1.webp",
+  "page": "Projects",
+  "shows": "Corner building photo",
+  "w": 619,
+  "h": 944,
+  "caption": "Glass-fronted corner building"
+ },
+ {
+  "id": "projects-2",
+  "file": "img/projects-2.webp",
+  "page": "Projects",
+  "shows": "Long building photo",
+  "w": 1200,
+  "h": 877,
+  "caption": "Long windows on a two-storey block"
+ },
+ {
+  "id": "projects-3",
+  "file": "img/projects-3.webp",
+  "page": "Projects",
+  "shows": "Wide building photo",
+  "w": 1034,
+  "h": 494,
+  "caption": "Sliding windows on a white facade"
+ },
+ {
+  "id": "projects-4",
+  "file": "img/projects-4.webp",
+  "page": "Projects",
+  "shows": "Blue glass building photo",
+  "w": 720,
+  "h": 928,
+  "caption": "Blue glass on a panelled front"
+ },
+ {
+  "id": "projects-5",
+  "file": "img/projects-5.webp",
+  "page": "Projects",
+  "shows": "Office glass photo",
+  "w": 682,
+  "h": 494,
+  "caption": "Frosted office partition"
+ },
+ {
+  "id": "projects-6",
+  "file": "img/projects-6.webp",
+  "page": "Projects",
+  "shows": "Building at night",
+  "w": 720,
+  "h": 960,
+  "caption": "Balcony glazing at night"
+ },
+ {
+  "id": "projects-7",
+  "file": "img/projects-7.webp",
+  "page": "Projects",
+  "shows": "Apartment building photo",
+  "w": 643,
+  "h": 1000,
+  "caption": "Apartment building"
+ },
+ {
+  "id": "projects-8",
+  "file": "img/projects-8.webp",
+  "page": "Projects",
+  "shows": "Window detail photo",
+  "w": 1200,
+  "h": 477,
+  "caption": "Windows over jali screens"
+ },
+ {
+  "id": "about-main",
+  "file": "img/about-main.webp",
+  "page": "About",
+  "shows": "Main photo at the top",
+  "w": 1100,
+  "h": 619
+ },
+ {
+  "id": "about-team-main",
+  "file": "img/about-team-main.webp",
+  "page": "About",
+  "shows": "Large team photo",
+  "w": 972,
+  "h": 830
+ },
+ {
+  "id": "about-team-1",
+  "file": "img/about-team-1.webp",
+  "page": "About",
+  "shows": "Team photo, wide",
+  "w": 1200,
+  "h": 785
+ },
+ {
+  "id": "about-team-2",
+  "file": "img/about-team-2.webp",
+  "page": "About",
+  "shows": "Team photo",
+  "w": 827,
+  "h": 1000
+ },
+ {
+  "id": "about-team-3",
+  "file": "img/about-team-3.webp",
+  "page": "About",
+  "shows": "Team photo",
+  "w": 900,
+  "h": 992
+ },
+ {
+  "id": "about-team-4",
+  "file": "img/about-team-4.webp",
+  "page": "About",
+  "shows": "Team photo",
+  "w": 827,
+  "h": 1000
+ }
+]
